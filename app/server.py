@@ -66,6 +66,9 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(body)
         elif self.path == "/api/faq":
             self._json(200, core.lade_faq())
+        elif self.path == "/api/kennzahlen":
+            with _lock:
+                self._json(200, core.kennzahlen(list(lade().values())))
         elif self.path == "/api/anfragen":
             with _lock:
                 self._json(200, list(lade().values())[::-1])
@@ -91,7 +94,7 @@ class Handler(BaseHTTPRequestHandler):
                     daten = lade()
                     if teile[2] not in daten:
                         return self._json(404, {"fehler": "Anfrage unbekannt"})
-                    rec = core.setze_status(daten[teile[2]], ziel, body.get("entwurf"))
+                    rec = core.setze_status(daten[teile[2]], ziel, body.get("entwurf"), body.get("pruefdauer_s"))
                     speichere(daten)
                 LOG.info(json.dumps(core.log_zeile(rec)))
                 return self._json(200, rec)

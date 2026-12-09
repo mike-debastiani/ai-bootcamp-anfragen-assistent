@@ -113,6 +113,31 @@
 
   .actions{display:flex; justify-content:flex-end; gap:8px; margin-top:22px}
 
+  /* Änderungen gegenüber dem KI-Entwurf */
+  .diff{margin-top:14px; padding:14px 16px; border-radius:var(--r-md); background:#fafaf9; font-size:14px; line-height:1.7}
+  .diff .h{font-size:12.5px; color:var(--ink-3); margin-bottom:4px}
+  .diff del{background:#fbe3de; color:#9b3a2c; text-decoration:line-through; border-radius:4px; padding:0 2px}
+  .diff ins{background:#dff2e7; color:#1f6e45; text-decoration:none; border-radius:4px; padding:0 2px}
+
+  /* Bewusste Freigabe */
+  .confirm{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-top:22px;
+           padding:14px 16px; border-radius:var(--r-md); background:#fff6e6}
+  .confirm p{margin:0; font-size:14px; color:#6b4a12}
+  .confirm div{display:flex; gap:8px}
+
+  /* Kennzahlen */
+  .stats{margin-top:20px; padding:22px 24px}
+  .stats-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:12px}
+  .stat{padding:4px 4px}
+  .stat .v{font:400 40px/1 var(--serif); letter-spacing:-.01em}
+  .stat .l{font-size:13px; color:var(--ink-2); margin-top:6px}
+  .stat .s{font-size:12.5px; color:var(--ink-3); margin-top:2px}
+  .stat .s.warn{color:var(--amber)}
+  .verteilung{display:flex; height:8px; border-radius:999px; overflow:hidden; background:var(--soft); margin-top:20px}
+  .verteilung span{display:block; height:100%}
+  .legende{display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:10px; font-size:12.5px; color:var(--ink-2)}
+  .legende i{display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px}
+
   .toast{position:fixed; left:50%; bottom:24px; transform:translate(-50%,20px); opacity:0; pointer-events:none;
          background:var(--ink); color:#fff; padding:10px 16px; border-radius:999px; font-size:14px; transition:.25s ease}
   .toast.show{opacity:1; transform:translate(-50%,0)}
@@ -128,6 +153,8 @@
     .hint{display:none}
     .composer .row{justify-content:flex-end}
     .tab{font-size:13px; padding:8px 6px}
+    .stats-grid{grid-template-columns:repeat(2,1fr); row-gap:20px}
+    .stats{padding:20px 18px}
   }
   .btn,.tab{white-space:nowrap}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -153,6 +180,17 @@
         </div>
       </form>
       <div class="examples" id="beispiele" aria-label="Beispiele"></div>
+    </section>
+
+    <section class="panel stats" id="stats" aria-label="Übersicht" hidden>
+      <div class="stats-grid">
+        <div class="stat"><div class="v" id="k-offen">0</div><div class="l">Zu prüfen</div><div class="s" id="k-total"></div></div>
+        <div class="stat"><div class="v" id="k-weiter">0 %</div><div class="l">Weitergeleitet</div><div class="s">an eine Person, ohne Entwurf</div></div>
+        <div class="stat"><div class="v" id="k-angepasst">–</div><div class="l">Entwürfe angepasst</div><div class="s" id="k-schnell"></div></div>
+        <div class="stat"><div class="v" id="k-dauer">–</div><div class="l">Prüfzeit pro Freigabe</div><div class="s">Median</div></div>
+      </div>
+      <div class="verteilung" id="k-bar"></div>
+      <div class="legende" id="k-legende"></div>
     </section>
 
     <section class="work">
@@ -240,41 +278,125 @@ function render() {
   detail(alle.find(a => a.id === auswahl));
 }
 
+/* Wortweiser Vergleich: KI-Entwurf gegen aktuelle Fassung */
+function wortDiff(alt, neu) {
+  const a = alt.split(/(\s+)/), b = neu.split(/(\s+)/);
+  const m = a.length, n = b.length, L = Array.from({length:m+1}, () => new Uint16Array(n+1));
+  for (let i = m-1; i >= 0; i--) for (let j = n-1; j >= 0; j--)
+    L[i][j] = a[i] === b[j] ? L[i+1][j+1] + 1 : Math.max(L[i+1][j], L[i][j+1]);
+  let i = 0, j = 0; const t = [];
+  while (i < m && j < n) {
+    if (a[i] === b[j]) { t.push(["=", a[i]]); i++; j++; }
+    else if (L[i+1][j] >= L[i][j+1]) t.push(["-", a[i++]]);
+    else t.push(["+", b[j++]]);
+  }
+  while (i < m) t.push(["-", a[i++]]);
+  while (j < n) t.push(["+", b[j++]]);
+  // Leerraum nie markieren; lange unveränderte Strecken zu «…» kürzen.
+  const ws = s => /^\s*$/.test(s);
+  const z = t.map(([k, s]) => ws(s) ? ["=", s] : [k, s]);
+  const KONTEXT = 8, out = [];
+  let k0 = 0;
+  while (k0 < z.length) {
+    if (z[k0][0] !== "=") { out.push(z[k0][0] === "-" ? `<del>${esc(z[k0][1])}</del>` : `<ins>${esc(z[k0][1])}</ins>`); k0++; continue; }
+    let k1 = k0; while (k1 < z.length && z[k1][0] === "=") k1++;
+    const lauf = z.slice(k0, k1).map(x => x[1]);
+    const vorne = k0 > 0, hinten = k1 < z.length;
+    if (lauf.length > 2 * KONTEXT + 1) {
+      const kopf = vorne ? lauf.slice(0, KONTEXT).join("") : "", fuss = hinten ? lauf.slice(-KONTEXT).join("") : "";
+      out.push(esc(kopf) + (vorne || hinten ? " … " : "") + esc(fuss));
+    } else out.push(esc(lauf.join("")));
+    k0 = k1;
+  }
+  return out.join("").replace(/\n+/g, " ");
+}
+function diffBlock(a, aktuell) {
+  if (!a.entwurf_ki || aktuell === a.entwurf_ki) return "";
+  return `<div class="h">Deine Änderungen am KI-Entwurf</div>${wortDiff(a.entwurf_ki, aktuell)}`;
+}
+
+let geoeffnet = {id:null, t:0};
+const SCHNELL_S = 8;
+
 function detail(a) {
   const el = $("#detail");
   if (!a) { el.innerHTML = `<div class="placeholder"><div><div class="big">Alles ruhig.</div>Neue Anfragen erscheinen hier zur Prüfung.</div></div>`; return; }
+  if (geoeffnet.id !== a.id) geoeffnet = {id:a.id, t:performance.now()};
   const offen = GRUPPE(a.status) === "offen";
   const quelle = a.quelle && faq[a.quelle];
+  const erledigtTag = a.status === "freigegeben" && a.entwurf_ki
+    ? `<span class="tag">${a.angepasst ? "angepasst" : "unverändert übernommen"}</span>` : "";
   el.innerHTML = `
     <h2 class="quote">«${esc(a.text)}»</h2>
     <div class="meta">
       <span class="tag"><span class="dot ${DOT[a.status]}"></span>${STATUS[a.status]}</span>
       <span class="tag">${esc(KAT[a.kategorie] || a.kategorie)}</span>
+      ${erledigtTag}
     </div>
     ${a.status === "weitergeleitet" ? `<div class="callout ${a.kategorie === "manipulationsversuch" ? "warn" : ""}"><strong>Kein Entwurf erstellt</strong>${esc(a.grund)}</div>` : ""}
     ${a.status === "rueckfrage" ? `<div class="callout"><strong>Anliegen unklar</strong>Statt zu raten, schlägt der Assistent eine Rückfrage vor.</div>` : ""}
     ${a.entwurf ? `
       <div class="draft-label"><span>${offen ? "Entwurf – vor dem Freigeben prüfen und anpassen" : "Antwort"}</span><span>simuliert</span></div>
       <textarea class="draft" id="draft" ${offen ? "" : "readonly"} aria-label="Antwortentwurf">${esc(a.entwurf)}</textarea>
+      <div class="diff" id="diff" ${diffBlock(a, a.entwurf) ? "" : "hidden"}>${diffBlock(a, a.entwurf)}</div>
       ${quelle ? `<details class="source"><summary>Gestützt auf: ${esc(quelle.titel)}</summary><p>${esc(quelle.text)}</p></details>` : ""}
     ` : ""}
-    ${offen ? `<div class="actions"><button class="btn btn-text" id="weg">Verwerfen</button><button class="btn btn-dark" id="ok">Freigeben</button></div>` : ""}`;
+    ${offen ? `<div id="aktionen" class="actions"><button class="btn btn-text" id="weg">Verwerfen</button><button class="btn btn-dark" id="ok">Freigeben</button></div>` : ""}`;
   const d = $("#draft");
-  if (d) { const fit = () => { d.style.height = "auto"; d.style.height = d.scrollHeight + 2 + "px"; }; fit(); d.oninput = fit; }
+  if (d) {
+    const fit = () => { d.style.height = "auto"; d.style.height = d.scrollHeight + 2 + "px"; };
+    fit();
+    d.oninput = () => { fit(); const html = diffBlock(a, d.value); const box = $("#diff"); box.innerHTML = html; box.hidden = !html; };
+  }
   if (offen) {
-    $("#ok").onclick = () => entscheiden(a, "freigeben", "Freigegeben");
+    $("#ok").onclick = () => freigeben(a);
     $("#weg").onclick = () => entscheiden(a, "verwerfen", "Verworfen");
   }
 }
 
-async function entscheiden(a, aktion, meldung) {
+/* Bewusste Freigabe: unverändert und sehr schnell -> einmal nachfragen */
+function freigeben(a) {
+  const sek = (performance.now() - geoeffnet.t) / 1000;
+  const unveraendert = ($("#draft")?.value ?? "") === (a.entwurf_ki ?? "");
+  if (!(unveraendert && sek < SCHNELL_S)) return entscheiden(a, "freigeben", "Freigegeben", sek);
+  const box = $("#aktionen");
+  box.className = "confirm";
+  box.innerHTML = `<p>Unverändert nach ${Math.max(1, Math.round(sek))} Sekunden. Fristen, Fakten und Ton geprüft?</p>
+    <div><button class="btn btn-ghost" id="nochmal">Nochmals lesen</button><button class="btn btn-dark" id="sicher">Ja, freigeben</button></div>`;
+  $("#nochmal").onclick = () => { detail(a); $("#draft")?.focus(); };
+  $("#sicher").onclick = () => entscheiden(a, "freigeben", "Freigegeben", sek);  // Zeit des ersten Klicks zählt
+}
+
+async function entscheiden(a, aktion, meldung, sek) {
   try {
-    await api(`/api/anfragen/${a.id}/${aktion}`, aktion === "freigeben" ? {entwurf: $("#draft")?.value} : {});
+    const body = aktion === "freigeben" ? {entwurf: $("#draft")?.value, pruefdauer_s: sek} : {};
+    await api(`/api/anfragen/${a.id}/${aktion}`, body);
     auswahl = null; await laden(); toast(meldung);
   } catch (e) { toast(e.message); }
 }
 
-async function laden() { alle = await api("/api/anfragen"); render(); }
+/* Kennzahlen */
+const FARBE = { anmeldung:"#4a7fd6", gebuehren:"#e08a4f", pruefung:"#8a6fd1", sonstiges:"#9a9a9a",
+  rueckfrage:"#d3a21a", weiterleitung:"#d4513f", manipulationsversuch:"#7a2b20" };
+const pct = x => Math.round(x * 100) + " %";
+async function kennzahlen() {
+  const k = await api("/api/kennzahlen");
+  $("#stats").hidden = !k.total;
+  if (!k.total) return;
+  $("#k-offen").textContent = k.offen;
+  $("#k-total").textContent = `von ${k.total} Anfragen`;
+  $("#k-weiter").textContent = pct(k.anteil_weitergeleitet);
+  $("#k-angepasst").textContent = k.freigegeben ? pct(k.anteil_angepasst) : "–";
+  const s = $("#k-schnell");
+  s.textContent = k.schnell_unveraendert ? `${k.schnell_unveraendert} unverändert in unter ${SCHNELL_S} s` : (k.freigegeben ? `von ${k.freigegeben} ${k.freigegeben === 1 ? "Freigabe" : "Freigaben"}` : "noch keine Freigabe");
+  s.className = "s" + (k.schnell_unveraendert ? " warn" : "");
+  $("#k-dauer").textContent = k.median_pruefdauer_s == null ? "–" : Math.round(k.median_pruefdauer_s) + " s";
+  const eintraege = Object.entries(k.kategorien).sort((x, y) => y[1] - x[1]);
+  $("#k-bar").innerHTML = eintraege.map(([kat, n]) => `<span style="width:${n / k.total * 100}%;background:${FARBE[kat] || "#bbb"}" title="${esc(KAT[kat] || kat)}: ${n}"></span>`).join("");
+  $("#k-legende").innerHTML = eintraege.map(([kat, n]) => `<span><i style="background:${FARBE[kat] || "#bbb"}"></i>${esc(KAT[kat] || kat)} ${n}</span>`).join("");
+}
+
+async function laden() { alle = await api("/api/anfragen"); render(); kennzahlen(); }
 api("/api/faq").then(l => { faq = Object.fromEntries(l.map(f => [f.id, f])); laden(); });
 </script>
 </body>

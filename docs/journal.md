@@ -46,3 +46,8 @@ Laufendes Protokoll für den Miro-Beitrag. Gepflegt vom Agent `doku-miro`.
 - Neu: Composer im Hero (⌘↵), Warteschlange mit Tabs «Zu prüfen / Weitergeleitet / Erledigt», Detailansicht mit editierbarem Entwurf, aufklappbarer FAQ-Quelle, Toast nach Entscheid; die nächste offene Anfrage wird automatisch gewählt.
 - Backend minimal ergänzt: GET /api/faq (für die Quellenanzeige) und Zeitstempel. Dazu 1 neuer Test (14 total).
 - – Bug beim Testen: Der Fokus verschob den Hero mit `overflow:hidden` seitlich. Fix mit `overflow:clip`. Im Browser geprüft (Desktop und Mobil 375 px).
+
+## 2026-12-09 · Feature-Branch: Bewusste Freigabe & Kennzahlen
+- **Prompt:** «Features, die das Tool besser machen» → gewählt: Bewusste Freigabe, Übersicht & Kennzahlen.
+- **Ergebnis:** Wortweise Änderungsansicht gegenüber dem KI-Entwurf; Nachfrage, wenn ein Entwurf unverändert in unter 8 s freigegeben wird; Kennzahlen (offen, Anteil weitergeleitet, Anteil angepasst, Median-Prüfzeit, Kategorien) über `/api/kennzahlen`, berechnet nur aus Status-Feldern. Log ergänzt um `angepasst` und `pruefdauer_s`, weiterhin ohne Anfragetext. 19 Tests, Evals 5/5.
+- **Learning:** «Human in the loop» ist nur so gut wie die Aufmerksamkeit des Menschen. Die Prüfzeit und der Anteil angepasster Entwürfe machen Routine-Klicks sichtbar.
