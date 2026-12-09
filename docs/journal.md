@@ -46,3 +46,14 @@ Laufendes Protokoll für den Miro-Beitrag. Gepflegt vom Agent `doku-miro`.
 - Neu: Composer im Hero (⌘↵), Warteschlange mit Tabs «Zu prüfen / Weitergeleitet / Erledigt», Detailansicht mit editierbarem Entwurf, aufklappbarer FAQ-Quelle, Toast nach Entscheid; die nächste offene Anfrage wird automatisch gewählt.
 - Backend minimal ergänzt: GET /api/faq (für die Quellenanzeige) und Zeitstempel. Dazu 1 neuer Test (14 total).
 - – Bug beim Testen: Der Fokus verschob den Hero mit `overflow:hidden` seitlich. Fix mit `overflow:clip`. Im Browser geprüft (Desktop und Mobil 375 px).
+
+## 2026-12-09 · Feature-Branch: Bewusste Freigabe & Kennzahlen
+- **Prompt:** «Features, die das Tool besser machen» → gewählt: Bewusste Freigabe, Übersicht & Kennzahlen.
+- **Ergebnis:** Wortweise Änderungsansicht gegenüber dem KI-Entwurf; Nachfrage, wenn ein Entwurf unverändert in unter 8 s freigegeben wird; Kennzahlen (offen, Anteil weitergeleitet, Anteil angepasst, Median-Prüfzeit, Kategorien) über `/api/kennzahlen`, berechnet nur aus Status-Feldern. Log ergänzt um `angepasst` und `pruefdauer_s`, weiterhin ohne Anfragetext. 19 Tests, Evals 5/5.
+- **Learning:** «Human in the loop» ist nur so gut wie die Aufmerksamkeit des Menschen. Die Prüfzeit und der Anteil angepasster Entwürfe machen Routine-Klicks sichtbar.
+
+## 2026-12-09 · Layout auf Arbeitsfluss ausgerichtet
+- **Prompt:** «UI-Layout aus Usability-Sicht sinnvoll machen, Key Interactions gut erreichbar, Stats evtl. woanders.»
+- **Befund vorher (1440 × 900):** Arbeitsbereich begann erst bei 878 px, «Freigeben» bei 1344 px. Hero und Kennzahlen schoben die Kernaufgabe unter den Bildschirmrand.
+- **Ergebnis:** Drei Spalten auf voller Breite: Eingang (neue Anfrage + Warteschlange) links, Prüfen in der Mitte, Übersicht rechts. Aktionsleiste klebt unten und bleibt bei langen Entwürfen sichtbar; «Freigeben» bleibt immer an derselben Stelle, auch bei der Nachfrage. Daneben der Zustand «KI-Entwurf unverändert / Angepasst». Mittlere Breite: Übersicht wandert unter den Arbeitsbereich. Mobil: Warteschlange begrenzt, Antippen springt zum Entwurf.
+- **Learning:** Bei einem Prüf-Werkzeug gehört die Entscheidung in den sichtbaren Bereich; Kennzahlen sind Nebeninformation.

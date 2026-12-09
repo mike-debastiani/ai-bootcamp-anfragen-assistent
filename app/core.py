@@ -196,20 +196,53 @@ def verarbeite(text: object, ki=simulated_ai, faq: list[dict] | None = None) -> 
             rec.update(kategorie=out["kategorie"], status="entwurf",
                        entwurf=out["entwurf"], quelle=out["quelle"])
 
+    rec["entwurf_ki"] = rec["entwurf"]  # Original für die Änderungsansicht
     rec["dauer_ms"] = round((time.perf_counter() - start) * 1000, 1)
     return rec
 
 
-def setze_status(rec: dict, neuer_status: str, entwurf: str | None = None) -> dict:
+SCHNELL_S = 8  # Freigabe ohne Änderung unter dieser Prüfzeit gilt als «schnell»
+
+
+def setze_status(rec: dict, neuer_status: str, entwurf: str | None = None,
+                 pruefdauer_s: object = None) -> dict:
     """Menschliche Entscheidung. Nur erlaubte Übergänge."""
     if neuer_status not in UEBERGAENGE.get(rec["status"], set()):
         raise EingabeFehler(f"Übergang {rec['status']} → {neuer_status} ist nicht erlaubt.")
     if entwurf is not None and neuer_status == "freigegeben":
         rec["entwurf"] = pruefe_eingabe(entwurf)
+    if neuer_status == "freigegeben":
+        rec["angepasst"] = rec["entwurf"] != rec.get("entwurf_ki", rec["entwurf"])
+    if isinstance(pruefdauer_s, (int, float)) and not isinstance(pruefdauer_s, bool) and 0 <= pruefdauer_s <= 86400:
+        rec["pruefdauer_s"] = round(pruefdauer_s, 1)
     rec["status"] = neuer_status
     return rec
 
 
+def kennzahlen(anfragen: list[dict]) -> dict:
+    """Übersicht aus Status-Feldern. Liest nie den Anfragetext."""
+    n = len(anfragen)
+    status = [a.get("status") for a in anfragen]
+    frei = [a for a in anfragen if a.get("status") == "freigegeben"]
+    dauern = sorted(a["pruefdauer_s"] for a in frei if "pruefdauer_s" in a)
+    kategorien: dict[str, int] = {}
+    for a in anfragen:
+        kategorien[a.get("kategorie")] = kategorien.get(a.get("kategorie"), 0) + 1
+    return {
+        "total": n,
+        "offen": sum(s in ("entwurf", "rueckfrage") for s in status),
+        "weitergeleitet": status.count("weitergeleitet"),
+        "freigegeben": len(frei),
+        "verworfen": status.count("verworfen"),
+        "anteil_weitergeleitet": round(status.count("weitergeleitet") / n, 2) if n else 0,
+        "anteil_angepasst": round(sum(bool(a.get("angepasst")) for a in frei) / len(frei), 2) if frei else 0,
+        "schnell_unveraendert": sum(1 for a in frei if not a.get("angepasst")
+                                    and a.get("pruefdauer_s", SCHNELL_S) < SCHNELL_S),
+        "median_pruefdauer_s": dauern[len(dauern) // 2] if dauern else None,
+        "kategorien": kategorien,
+    }
+
+
 def log_zeile(rec: dict) -> dict:
     """Was geloggt werden darf: nie der Anfragetext."""
-    return {k: rec.get(k) for k in ("id", "kategorie", "status", "dauer_ms", "fehlertyp")}
+    return {k: rec.get(k) for k in ("id", "kategorie", "status", "dauer_ms", "fehlertyp", "angepasst", "pruefdauer_s")}

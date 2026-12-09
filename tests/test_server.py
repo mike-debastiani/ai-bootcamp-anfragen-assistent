@@ -41,6 +41,11 @@ class TestServer(unittest.TestCase):
         self.assertEqual(code, 200)
         self.assertTrue(all({"id", "titel", "text"} <= set(f) for f in faq))
 
+    def test_kennzahlen_endpunkt(self):
+        code, k = self.req("GET", "/api/kennzahlen")
+        self.assertEqual(code, 200)
+        self.assertIn("anteil_angepasst", k)
+
     def test_fehlerfaelle(self):
         self.assertEqual(self.req("POST", "/api/anfragen/unbekannt/freigeben", {})[0], 404)
         self.assertEqual(self.req("POST", "/api/anfragen", {"text": ""})[0], 400)
