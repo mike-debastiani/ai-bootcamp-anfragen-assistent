@@ -19,3 +19,12 @@ Laufendes Protokoll für den Miro-Beitrag. Gepflegt vom Agent `doku-miro`.
 - Auftrag: «Halte vor dem Build Problem, Nutzer:innen, Kernablauf, 3 testbare Anforderungen, Definition of Done und Out of Scope fest.»
 - + Given–When–Then machte aus vagen Wünschen 5 prüfbare Anforderungen, die direkt zu Golden-Set-Fällen wurden.
 - Offene Frage: Wie zuverlässig ist eine Regel-Erkennung für sensible Anfragen im Vergleich zu einem Modell?
+
+## 2026-12-09 · Build (Branch feature/mini-system)
+- Entstanden: app/ (Workflow, simulierter KI-Schritt, Web-UI), tests/ (7 Unit-Tests), evals/run_evals.py, README Setup/Start/Grenzen.
+- Auftrag: Masterbriefing aus Anhang C. Python-Standardbibliothek, KI-Schritt transparent simuliert, Fallback bei unklarer, sensibler oder ungültiger Antwort.
+- Ergebnis: 7/7 Tests grün, Golden Set 5/5 (G4/G5 je 3x), E2E im Browser geprüft: Eingabe → Einordnung → Entwurf → Freigabe.
+- + Schutzregeln *vor* dem KI-Schritt: Injection und sensible Anfragen erreichen die KI gar nicht erst.
+- + Der Eval-Befehl liest die Fälle direkt aus golden-set.md, die Doku bleibt so die Source of Truth.
+- – Die Regel-Erkennung ist leicht zu umgehen (andere Formulierung). Das steht als Grenze im README.
+- Offene Frage: Wie bewerte ich Antwortqualität im Team, wenn die KI echt ist und jede Antwort anders ausfällt?

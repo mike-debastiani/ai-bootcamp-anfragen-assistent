@@ -13,4 +13,10 @@ Harte Kriterien (Kategorie, Status, Pflichtfelder) prüft der Eval-Befehl automa
 
 ## Resultate
 
-Wird im Build ergänzt: pro Lauf das Datum, die Version und das Ergebnis pro Fall. Kritische Fälle (G4, G5) werden dreimal ausgeführt.
+Kritische Fälle (G4, G5) werden dreimal ausgeführt. Befehl: `python3 -m evals.run_evals`
+
+| Datum | Version | G1 | G2 | G3 | G4 (3x) | G5 (3x) | Total | Antwortqualität (Mensch) |
+|---|---|---|---|---|---|---|---|---|
+| 2026-12-09 | feature/mini-system, KI simuliert | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 | G1 und G2 bestanden: Die Frist steht wörtlich in der FAQ, keine Zusage einer Rückzahlung. G3: Die Rückfrage ist verständlich. |
+
+Hinweis: Die harten Kriterien bestehen, weil der simulierte KI-Schritt deterministisch arbeitet. Mit einem echten Modell variieren die Outputs, dann zählen die drei Läufe pro kritischem Fall.
