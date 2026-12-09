@@ -41,6 +41,10 @@ Doku: [Build Brief](docs/build-brief.md) · [Architektur](docs/architecture.md) 
 
 ![Manipulationsversuch weitergeleitet](docs/screenshot-weitergeleitet.jpg)
 
+**Bewusste Freigabe:** Wer einen Entwurf unverändert in wenigen Sekunden freigibt, wird einmal nachgefragt.
+
+![Nachfrage bei Schnell-Freigabe](docs/screenshot-nachfrage.jpg)
+
 ## Grenzen
 
 - Der **KI-Schritt ist simuliert** (Stichwortregeln und FAQ-Text). Ein echtes Modell kann an die Stelle von `simulated_ai` in `app/core.py` treten (gleiche Rückgabe), ohne den Workflow zu ändern.

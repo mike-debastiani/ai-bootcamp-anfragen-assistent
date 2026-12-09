@@ -6,7 +6,7 @@ Quelle für den Frame «Output · Mike De Bastiani». Erstellt aus docs/journal.
 Mike De Bastiani · Track C · KMC-Level 5
 
 ## 2 · Output
-Screenshots: docs/screenshot.jpg (Entwurf prüfen, Änderungen markiert) und docs/screenshot-weitergeleitet.jpg (Manipulationsversuch ohne Entwurf weitergeleitet)
+Screenshots: docs/screenshot.jpg (Entwurf prüfen, Änderungen markiert) docs/screenshot-weitergeleitet.jpg (Manipulationsversuch ohne Entwurf weitergeleitet) und docs/screenshot-nachfrage.jpg (Nachfrage bei Schnell-Freigabe)
 Repo: https://github.com/mike-debastiani/ai-bootcamp-anfragen-assistent
 Start: `python3 -m app.server` → localhost:8000 (keine Abhängigkeiten, KI-Schritt simuliert)
 
