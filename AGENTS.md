@@ -7,9 +7,9 @@ Der Entwurf wird erst nach menschlicher Freigabe verwendet.
 Das System verwendet nur fiktive Daten.
 
 ## Befehle
-- Starten: [wird im Build ergänzt]
-- Testen: [wird im Build ergänzt]
-- Evals ausführen: [wird im Build ergänzt]
+- Starten: `python3 -m app.server` (http://localhost:8000)
+- Testen: `python3 -m unittest -v`
+- Evals ausführen: `python3 -m evals.run_evals`
 
 ## Arbeitsweise
 - Lies zuerst README und relevante Dateien (docs/build-brief.md ist die Source of Truth).

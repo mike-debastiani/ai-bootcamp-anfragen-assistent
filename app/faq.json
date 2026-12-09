@@ -1,0 +1,20 @@
+[
+  {
+    "id": "FAQ-A1",
+    "kategorie": "anmeldung",
+    "titel": "Anmeldefrist Module",
+    "text": "Die Anmeldung für Module des Herbstsemesters ist bis 15. August möglich, für das Frühlingssemester bis 15. Januar. Die Anmeldung erfolgt im Studierendenportal."
+  },
+  {
+    "id": "FAQ-G1",
+    "kategorie": "gebuehren",
+    "titel": "Semesterrechnung",
+    "text": "Die Semesterrechnung wird einmal pro Semester versendet. Bei doppelt erhaltenen Rechnungen prüft die Finanzabteilung den Fall; bitte nur einmal bezahlen und die Rechnungsnummern angeben."
+  },
+  {
+    "id": "FAQ-P1",
+    "kategorie": "pruefung",
+    "titel": "Prüfungsabmeldung",
+    "text": "Eine Abmeldung von einer Prüfung ist bis 14 Tage vor dem Prüfungstermin ohne Begründung möglich. Danach braucht es ein ärztliches Zeugnis oder einen anderen wichtigen Grund."
+  }
+]

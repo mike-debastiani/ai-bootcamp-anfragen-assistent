@@ -27,3 +27,12 @@
 | Entwurf wird ungeprüft übernommen | Die Freigabe ist Pflicht, die UI kennzeichnet den Entwurf als «KI-Entwurf». |
 | Sensible Inhalte in Logs | Das Log enthält nur ID, Kategorie, Status, Dauer und Fehlertyp. |
 | Offengelegter API-Key (bei echter API) | `.gitignore` schliesst `.env` aus, `.env.example` enthält nur Namen. |
+
+## Bekannte Restrisiken (aus dem KI-Review)
+
+| Restrisiko | Umgang |
+|---|---|
+| Die Erkennung von Injection und Belastung ist eine **Heuristik** (Regex auf normalisiertem Text). Neue Umformulierungen rutschen durch. | Bekannte Umgehungen sind als Tests festgehalten. Bei einem echten Modell zusätzlich System- und Datenprompt trennen und ein Output-Schema erzwingen. Die menschliche Freigabe bleibt die letzte Kontrolle. |
+| `data/anfragen.json` speichert den Anfragetext im Klartext und ohne Löschfrist. | Für fiktive Daten akzeptiert. Im Echtbetrieb braucht es ein Aufbewahrungs- und Löschkonzept sowie Verschlüsselung. |
+| Eine Anfrage trifft zwei Kategorien gleich stark. | Das System stellt eine Rückfrage statt zu raten. Getestet. |
+| Der Rückfragetext ist fix und lässt sich ohne Anpassung freigeben. | Bewusst so entschieden: Der Text ist neutral und enthält keine Zusagen. Die Person kann ihn vor der Freigabe ändern. |

@@ -42,3 +42,6 @@ Thumbs.db
 !.vscode/settings.json
 !.vscode/extensions.json
 .idea/
+
+# --- Lokale Laufzeitdaten (Anfragen, Logs) ---
+data/
