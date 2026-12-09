@@ -40,3 +40,9 @@ Laufendes Protokoll für den Miro-Beitrag. Gepflegt vom Agent `doku-miro`.
 - PR #1 gemergt (Branch gelöscht). Repository frisch in einen leeren Ordner geklont, nur nach README: 13 Tests OK, Golden Set 5/5, Server liefert Entwurf.
 - Miro-Entwurf erstellt: miro/beitrag.md.
 - Miro: Felder 2–7 im eigenen Frame befüllt und Screenshot hochgeladen. Übertrag ins Kursboard erfolgt manuell (Connector ohne Zugriff).
+
+## 2026-12-09 · UI/UX-Redesign (Branch feature/neues-ui)
+- Auftrag: «Löse dich komplett vom bestehenden Design. Simpel, gutes UI, verständlich, hervorragende UX, reduziert ohne Label-Slop» (Stil-Referenz: moderne SaaS-Landingpage mit Serifen-Headline, weichen Verläufen und schwebenden Karten).
+- Neu: Composer im Hero (⌘↵), Warteschlange mit Tabs «Zu prüfen / Weitergeleitet / Erledigt», Detailansicht mit editierbarem Entwurf, aufklappbarer FAQ-Quelle, Toast nach Entscheid; die nächste offene Anfrage wird automatisch gewählt.
+- Backend minimal ergänzt: GET /api/faq (für die Quellenanzeige) und Zeitstempel. Dazu 1 neuer Test (14 total).
+- – Bug beim Testen: Der Fokus verschob den Hero mit `overflow:hidden` seitlich. Fix mit `overflow:clip`. Im Browser geprüft (Desktop und Mobil 375 px).
