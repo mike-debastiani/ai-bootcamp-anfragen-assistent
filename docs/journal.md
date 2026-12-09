@@ -39,3 +39,4 @@ Laufendes Protokoll für den Miro-Beitrag. Gepflegt vom Agent `doku-miro`.
 ## 2026-12-09 · Merge und Klon-Test
 - PR #1 gemergt (Branch gelöscht). Repository frisch in einen leeren Ordner geklont, nur nach README: 13 Tests OK, Golden Set 5/5, Server liefert Entwurf.
 - Miro-Entwurf erstellt: miro/beitrag.md.
+- Miro: Felder 2–7 im eigenen Frame befüllt und Screenshot hochgeladen. Übertrag ins Kursboard erfolgt manuell (Connector ohne Zugriff).
