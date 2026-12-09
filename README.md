@@ -33,7 +33,13 @@ Laufzeitdaten (Anfragen, Log ohne Anfragetext) liegen in `data/` und werden nich
 
 Doku: [Build Brief](docs/build-brief.md) · [Architektur](docs/architecture.md) · [Risiken](docs/risks.md) · [Golden Set](evals/golden-set.md)
 
-![Screenshot](docs/screenshot.jpg)
+**Entwurf prüfen und anpassen:** Änderungen am KI-Entwurf werden sichtbar, «Freigeben» bleibt immer unten rechts.
+
+![Entwurf prüfen und anpassen](docs/screenshot.jpg)
+
+**Schutzregel greift:** Ein Manipulationsversuch wird ohne Entwurf an eine Person weitergeleitet.
+
+![Manipulationsversuch weitergeleitet](docs/screenshot-weitergeleitet.jpg)
 
 ## Grenzen
 
