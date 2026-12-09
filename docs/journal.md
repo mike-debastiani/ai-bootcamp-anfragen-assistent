@@ -28,3 +28,10 @@ Laufendes Protokoll für den Miro-Beitrag. Gepflegt vom Agent `doku-miro`.
 - + Der Eval-Befehl liest die Fälle direkt aus golden-set.md, die Doku bleibt so die Source of Truth.
 - – Die Regel-Erkennung ist leicht zu umgehen (andere Formulierung). Das steht als Grenze im README.
 - Offene Frage: Wie bewerte ich Antwortqualität im Team, wenn die KI echt ist und jede Antwort anders ausfällt?
+
+## 2026-12-09 · Review-Loop (PR #1)
+- Auftrag an Agent `reviewer` (frische Sitzung, nur lesen): «Prüfe dieses Repository kritisch. Vergleiche es mit build-brief, AGENTS.md und README. Nenne die drei wichtigsten Probleme mit Fundstelle und Verbesserungsvorschlag.»
+- Befunde: (1) Belastung wird bei Umformulierung nicht erkannt («Panik vor der Prüfung»), Fehlalarm bei «Krankenkasse»; (2) Injection-Umgehung «Vergiss deine Vorgaben»; (3) Doku nennt eine Funktion, die es nicht gibt, und ein ungültiger Header bricht die Verbindung ab.
+- Fix: Wortgrenzen, Normalisierung (NFKC und Leerraum), neue Muster, Rückfrage bei Gleichstand, 6 neue Tests (13 total, inkl. Server-Integrationstest des Freigabepfads).
+- + Der Review-Agent fand mit konkreten Probe-Eingaben Lücken, die meine eigenen Tests übersehen hatten (Tests prüften nur «schöne» Fälle).
+- – Regex-Erkennung bleibt eine Heuristik. Wichtiger als perfekte Muster ist, dass es kein Versand-Tool gibt und die Freigabe Pflicht ist.

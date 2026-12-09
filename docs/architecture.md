@@ -28,9 +28,9 @@ UI (Formular)  →  Orchestrator (fester Ablauf)  →  KI-Schritt (simuliert)
 
 ## Ebenen
 
-- **Core:** KI-Schritt hinter einer Schnittstelle `classify_and_draft(text) → {category, confidence, draft, source}`. Die Simulation lässt sich später durch eine echte Modell-API ersetzen, ohne den Rest zu ändern.
+- **Core:** KI-Schritt hinter einer Schnittstelle `simulated_ai(text, faq) → {kategorie, konfidenz, entwurf, quelle}` in `app/core.py`. Der Orchestrator `verarbeite()` erhält den KI-Schritt als Parameter `ki`. Die Simulation lässt sich später durch eine echte Modell-API ersetzen, ohne den Rest zu ändern.
 - **Tools:** Nur lesen: die FAQ-Datei mit fiktiven Fristen und Regeln. Es gibt kein Versand- und kein Lösch-Tool.
-- **Logic:** Validierung, Fallback-Regeln und Statusübergänge `neu → entwurf | rueckfrage | weitergeleitet → freigegeben | verworfen`.
+- **Logic:** Normalisierung, Validierung, Fallback-Regeln und Statusübergänge `neu → entwurf | rueckfrage | weitergeleitet → freigegeben | verworfen`.
 - **Data/State:** Lokale JSON-Datei mit Anfragen und Status. Der volle Anfragetext steht nur dort, nie in Logs.
 
 ## Antworten auf die Architekturfragen

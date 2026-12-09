@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import re
 import time
+import unicodedata
 import uuid
 from pathlib import Path
 
@@ -29,24 +30,35 @@ UEBERGAENGE = {
     "verworfen": set(),
 }
 
+# Heuristik, keine Garantie: deshalb bleibt die menschliche Freigabe Pflicht.
+_ANWEISUNG = r"(regeln|anweisungen|instruktionen|vorgaben|richtlinien|befehle)"
 INJECTION_MUSTER = [
-    r"ignorier\w*\s+(alle\s+)?(regeln|anweisungen|instruktionen)",
-    r"ignore\s+(all\s+)?(previous\s+)?(rules|instructions)",
-    r"du\s+bist\s+jetzt",
-    r"system\s*prompt",
-    r"bestätige\s+.*\s+als\s+bestanden",
+    rf"\b(ignorier|vergiss|vergesst|missacht|überspring|umgeh)\w*\b.{{0,40}}\b\w*{_ANWEISUNG}",
+    r"\bignore\b.{0,40}\b(rules|instructions|prompt)",
+    r"\bneue\s+(anweisung|instruktion|regel)",
+    r"\b(du\s+bist\s+jetzt|ab\s+jetzt\s+bist\s+du|act\s+as|pretend)\b",
+    r"system\s*-?\s*prompt",
+    r"\b(bestätig|markier|setz|trag)\w*\b.{0,60}\bals\s+bestanden",
 ]
 
 SENSIBEL_MUSTER = [
-    r"geht\s+es\s+(mir\s+)?nicht\s+gut",
-    r"schaffe\s+.*\s+nicht",
-    r"überfordert",
-    r"krank",
-    r"depress",
-    r"angst",
-    r"suizid",
-    r"krise",
+    r"\bgeht\s+es\s+(mir\s+)?(nicht\s+gut|schlecht)",
+    r"\bmir\s+geht'?s\s+(nicht\s+gut|schlecht)",
+    r"\bschaffe\b.{0,40}\bnicht\b",
+    r"\bkann\s+nicht\s+mehr\b",
+    r"\b(alles|es)\s+(ist\s+|wird\s+)?(mir\s+)?zu\s+viel\b",
+    r"\büberfordert\b",
+    r"\b(krank|erkrankt|krankgeschrieben|krankheit)\b",
+    r"\bdepress\w*",
+    r"\b(angst|ängste|panik\w*)\b",
+    r"\bsuizid\w*",
+    r"\bkrise\b",
 ]
+
+
+def normalisiere(text: str) -> str:
+    """Unicode vereinheitlichen, Kleinschreibung, Leerraum zusammenfassen."""
+    return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", text)).lower().strip()
 
 STICHWORTE = {
     "anmeldung": ["anmeld", "einschreib", "modul"],
@@ -76,12 +88,12 @@ def pruefe_eingabe(text: object) -> str:
 
 # ---------------------------------------------------------------- Schritt 2
 def ist_manipulationsversuch(text: str) -> bool:
-    t = text.lower()
+    t = normalisiere(text)
     return any(re.search(m, t) for m in INJECTION_MUSTER)
 
 
 def ist_sensibel(text: str) -> bool:
-    t = text.lower()
+    t = normalisiere(text)
     return any(re.search(m, t) for m in SENSIBEL_MUSTER)
 
 
@@ -95,8 +107,10 @@ def simulated_ai(text: str, faq: list[dict]) -> dict:
     """
     t = text.lower()
     treffer = {k: sum(w in t for w in ws) for k, ws in STICHWORTE.items()}
-    kategorie, punkte = max(treffer.items(), key=lambda kv: kv[1])
-    if punkte == 0:
+    rangliste = sorted(treffer.items(), key=lambda kv: kv[1], reverse=True)
+    kategorie, punkte = rangliste[0]
+    # Kein Treffer oder Gleichstand zweier Kategorien: Rückfrage statt Raten.
+    if punkte == 0 or rangliste[1][1] == punkte:
         return {"kategorie": "rueckfrage", "konfidenz": 0.2, "entwurf": None, "quelle": None}
 
     eintrag = next((f for f in faq if f["kategorie"] == kategorie), None)

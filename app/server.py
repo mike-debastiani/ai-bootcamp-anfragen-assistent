@@ -47,8 +47,11 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def _body(self) -> dict:
-        n = int(self.headers.get("Content-Length", 0))
-        if n > 10_000:
+        try:
+            n = int(self.headers.get("Content-Length", 0))
+        except ValueError:
+            raise core.EingabeFehler("Ungültiger Content-Length.") from None
+        if n < 0 or n > 10_000:
             raise core.EingabeFehler("Anfrage zu gross.")
         return json.loads(self.rfile.read(n) or b"{}")
 
@@ -89,7 +92,7 @@ class Handler(BaseHTTPRequestHandler):
                 LOG.info(json.dumps(core.log_zeile(rec)))
                 return self._json(200, rec)
             return self._json(404, {"fehler": "Nicht gefunden"})
-        except (core.EingabeFehler, json.JSONDecodeError) as exc:
+        except (core.EingabeFehler, ValueError) as exc:  # JSONDecodeError ist ein ValueError
             LOG.info(json.dumps({"fehlertyp": "eingabe"}))
             return self._json(400, {"fehler": str(exc)})
 
