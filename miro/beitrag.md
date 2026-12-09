@@ -39,9 +39,10 @@ Start: `python3 -m app.server` → localhost:8000 (keine Abhängigkeiten, KI-Sch
 + Schutzregeln vor dem KI-Schritt plus fehlende Schreibrechte sind wirksamer als ein guter Prompt.
 – Regex-Erkennung bleibt eine Heuristik. Die Freigabe ist die eigentliche Sicherung.
 – Der Miro-Connector hatte keinen Zugriff aufs Kursboard. Der Beitrag entstand in einem eigenen Board.
++ «Human in the loop» braucht Gestaltung: Änderungsansicht und Nachfrage bei Schnell-Freigaben machen Routine-Klicks sichtbar.
 
 ## 7 · Offene Fragen
 • Wie bewerten wir Antwortqualität im Team, wenn ein echtes Modell jedes Mal anders antwortet?
 • Ab wann lohnt sich ein Modell statt Regeln für die Erkennung sensibler Anfragen, und wie testen wir das?
-• Wie verhindern wir, dass Freigaben zur Routine werden und Entwürfe ungeprüft durchgehen?
+• Reicht eine Nachfrage bei Schnell-Freigaben gegen Routine, oder braucht es zusätzlich Stichproben durch eine zweite Person?
 • Welche Mindestregeln in AGENTS.md sollten für unser Gruppenprojekt gelten?
