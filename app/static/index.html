@@ -32,11 +32,11 @@
   .autor{font-weight:400; color:var(--ink-3); font-size:13.5px; margin-left:2px}
 
   /* App-Raster: Eingang | Prüfen | Übersicht */
-  .app{max-width:1680px; margin:0 auto; padding:0 24px 32px; display:grid; gap:20px; align-items:start;
+  .app{max-width:1680px; margin:0 auto; padding:0 24px 24px; --hoehe:calc(100dvh - 82px); display:grid; gap:20px; align-items:start;
        grid-template-columns:minmax(380px,460px) minmax(0,1fr) 240px; grid-template-areas:"side detail stats"}
   .side{grid-area:side; display:flex; flex-direction:column; gap:20px; position:sticky; top:16px; max-height:calc(100vh - 32px)}
   .detail{grid-area:detail}
-  .stats{grid-area:stats; position:sticky; top:16px}
+  .stats{grid-area:stats; align-self:stretch; min-height:var(--hoehe)}
 
   /* Neue Anfrage: Glas-Karte auf Verlauf */
   .intake{position:relative; overflow:hidden; overflow:clip; border-radius:var(--r-lg); padding:18px; background:#eaf0f6; isolation:isolate; flex:none}
@@ -88,7 +88,7 @@
   .item .m{font-size:12.5px; color:var(--ink-3); margin-top:2px}
   .empty{padding:40px 20px; text-align:center; color:var(--ink-3); font-size:14px}
 
-  .detail{padding:28px 36px 0; min-height:calc(100vh - 100px); display:flex; flex-direction:column}
+  .detail{padding:28px 36px 0; min-height:var(--hoehe); display:flex; flex-direction:column}
   .detail .placeholder{flex:1; min-height:360px; padding-bottom:28px; display:grid; place-items:center; text-align:center; color:var(--ink-3)}
   .placeholder .big{font:400 32px/1.1 var(--serif); color:var(--ink); margin-bottom:6px}
   .quote{font:400 32px/1.15 var(--serif); margin:0 0 14px; letter-spacing:-.005em}
@@ -156,7 +156,7 @@
   /* Mittlere Breite: Übersicht wandert als schmale Leiste unter den Arbeitsbereich */
   @media (max-width:1279px){
     .app{grid-template-columns:minmax(340px,400px) minmax(0,1fr); grid-template-areas:"side detail" "stats stats"}
-    .stats{position:static}
+    .stats{align-self:auto; min-height:0}
     .stats-grid{grid-template-columns:repeat(4,1fr)}
     .stat{border-bottom:0; padding-bottom:0}
     .legende{flex-direction:row; flex-wrap:wrap; gap:4px 16px}
