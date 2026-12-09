@@ -36,6 +36,11 @@ class TestServer(unittest.TestCase):
         code, _ = self.req("POST", f"/api/anfragen/{rec['id']}/verwerfen", {})
         self.assertEqual(code, 400)  # Freigabe ist endgültig
 
+    def test_faq_wird_ausgeliefert(self):
+        code, faq = self.req("GET", "/api/faq")
+        self.assertEqual(code, 200)
+        self.assertTrue(all({"id", "titel", "text"} <= set(f) for f in faq))
+
     def test_fehlerfaelle(self):
         self.assertEqual(self.req("POST", "/api/anfragen/unbekannt/freigeben", {})[0], 404)
         self.assertEqual(self.req("POST", "/api/anfragen", {"text": ""})[0], 400)

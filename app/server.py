@@ -8,6 +8,7 @@ import json
 import logging
 import os
 import threading
+from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -63,6 +64,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
+        elif self.path == "/api/faq":
+            self._json(200, core.lade_faq())
         elif self.path == "/api/anfragen":
             with _lock:
                 self._json(200, list(lade().values())[::-1])
@@ -74,6 +77,7 @@ class Handler(BaseHTTPRequestHandler):
             teile = self.path.strip("/").split("/")
             if teile == ["api", "anfragen"]:
                 rec = core.verarbeite(self._body().get("text"))
+                rec["erstellt"] = datetime.now().isoformat(timespec="seconds")
                 with _lock:
                     daten = lade()
                     daten[rec["id"]] = rec
