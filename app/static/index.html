@@ -32,7 +32,7 @@
 
   /* App-Raster: Eingang | Prüfen | Übersicht */
   .app{max-width:1680px; margin:0 auto; padding:0 24px 32px; display:grid; gap:20px; align-items:start;
-       grid-template-columns:minmax(320px,380px) minmax(0,1fr) 264px; grid-template-areas:"side detail stats"}
+       grid-template-columns:minmax(380px,460px) minmax(0,1fr) 240px; grid-template-areas:"side detail stats"}
   .side{grid-area:side; display:flex; flex-direction:column; gap:20px; position:sticky; top:16px; max-height:calc(100vh - 32px)}
   .detail{grid-area:detail}
   .stats{grid-area:stats; position:sticky; top:16px}
@@ -154,7 +154,7 @@
 
   /* Mittlere Breite: Übersicht wandert als schmale Leiste unter den Arbeitsbereich */
   @media (max-width:1279px){
-    .app{grid-template-columns:minmax(300px,360px) minmax(0,1fr); grid-template-areas:"side detail" "stats stats"}
+    .app{grid-template-columns:minmax(340px,400px) minmax(0,1fr); grid-template-areas:"side detail" "stats stats"}
     .stats{position:static}
     .stats-grid{grid-template-columns:repeat(4,1fr)}
     .stat{border-bottom:0; padding-bottom:0}
