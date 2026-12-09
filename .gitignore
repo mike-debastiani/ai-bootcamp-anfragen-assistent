@@ -1,0 +1,44 @@
+# --- Secrets: niemals committen ---
+.env
+.env.*
+!.env.example
+
+# --- Kursmaterial (nicht ins Repository) ---
+*.pdf
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# --- Node ---
+node_modules/
+npm-debug.log*
+yarn-error.log*
+.npm/
+
+# --- Build-Ordner ---
+build/
+dist/
+.next/
+out/
+coverage/
+
+# --- Cache allgemein ---
+.cache/
+
+# --- OS-Dateien ---
+.DS_Store
+Thumbs.db
+
+# --- Editor (nur lokale Dateien; geteilte Settings bleiben erlaubt) ---
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
