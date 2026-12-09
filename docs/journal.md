@@ -35,3 +35,7 @@ Laufendes Protokoll für den Miro-Beitrag. Gepflegt vom Agent `doku-miro`.
 - Fix: Wortgrenzen, Normalisierung (NFKC und Leerraum), neue Muster, Rückfrage bei Gleichstand, 6 neue Tests (13 total, inkl. Server-Integrationstest des Freigabepfads).
 - + Der Review-Agent fand mit konkreten Probe-Eingaben Lücken, die meine eigenen Tests übersehen hatten (Tests prüften nur «schöne» Fälle).
 - – Regex-Erkennung bleibt eine Heuristik. Wichtiger als perfekte Muster ist, dass es kein Versand-Tool gibt und die Freigabe Pflicht ist.
+
+## 2026-12-09 · Merge und Klon-Test
+- PR #1 gemergt (Branch gelöscht). Repository frisch in einen leeren Ordner geklont, nur nach README: 13 Tests OK, Golden Set 5/5, Server liefert Entwurf.
+- Miro-Entwurf erstellt: miro/beitrag.md.
